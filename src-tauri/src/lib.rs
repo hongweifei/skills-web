@@ -37,12 +37,29 @@ fn strip_ansi(text: &str) -> String {
     result
 }
 
+#[cfg(target_os = "windows")]
+fn get_shell() -> (&'static str, &'static str, &'static str) {
+    ("cmd", "/C", "npx.cmd")
+}
+
+#[cfg(not(target_os = "windows"))]
+fn get_shell() -> (&'static str, &'static str, &'static str) {
+    ("sh", "-c", "npx")
+}
+
+fn run_skill_command(args: &[&str]) -> std::process::Output {
+    let (shell, shell_arg, npx_cmd) = get_shell();
+    let mut full_args = vec![npx_cmd];
+    full_args.extend_from_slice(args);
+    Command::new(shell)
+        .args([shell_arg, &full_args.join(" ")])
+        .output()
+        .expect("Failed to execute command")
+}
+
 #[tauri::command]
 async fn find_skills(query: String) -> Result<Vec<Skill>, String> {
-    let output = Command::new("cmd")
-        .args(["/C", "npx.cmd", "skills", "find", &query])
-        .output()
-        .map_err(|e| format!("Failed to execute npx skills: {}", e))?;
+    let output = run_skill_command(&["skills", "find", &query]);
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -113,14 +130,7 @@ fn parse_skill_line(line: &str, all_lines: &[&str], idx: usize) -> Option<Skill>
 
 #[tauri::command]
 async fn add_skill(skill_name: String) -> CommandResult {
-    let output = Command::new("cmd")
-        .args(["/C", "npx.cmd", "skills", "add", "-g", "-y", &skill_name])
-        .output()
-        .map_err(|e| CommandResult {
-            success: false,
-            message: format!("Failed to execute: {}", e),
-        })
-        .unwrap();
+    let output = run_skill_command(&["skills", "add", "-g", "-y", &skill_name]);
 
     let stdout = strip_ansi(&String::from_utf8_lossy(&output.stdout));
     let stderr = strip_ansi(&String::from_utf8_lossy(&output.stderr));
@@ -140,14 +150,7 @@ async fn add_skill(skill_name: String) -> CommandResult {
 
 #[tauri::command]
 async fn check_skills() -> CommandResult {
-    let output = Command::new("cmd")
-        .args(["/C", "npx.cmd", "skills", "check"])
-        .output()
-        .map_err(|e| CommandResult {
-            success: false,
-            message: format!("Failed to execute: {}", e),
-        })
-        .unwrap();
+    let output = run_skill_command(&["skills", "check"]);
 
     let stdout = strip_ansi(&String::from_utf8_lossy(&output.stdout));
     let stderr = strip_ansi(&String::from_utf8_lossy(&output.stderr));
@@ -167,14 +170,7 @@ async fn check_skills() -> CommandResult {
 
 #[tauri::command]
 async fn update_skills() -> CommandResult {
-    let output = Command::new("cmd")
-        .args(["/C", "npx.cmd", "skills", "update"])
-        .output()
-        .map_err(|e| CommandResult {
-            success: false,
-            message: format!("Failed to execute: {}", e),
-        })
-        .unwrap();
+    let output = run_skill_command(&["skills", "update"]);
 
     let stdout = strip_ansi(&String::from_utf8_lossy(&output.stdout));
     let stderr = strip_ansi(&String::from_utf8_lossy(&output.stderr));
@@ -194,10 +190,7 @@ async fn update_skills() -> CommandResult {
 
 #[tauri::command]
 async fn list_installed() -> Result<Vec<Skill>, String> {
-    let output = Command::new("cmd")
-        .args(["/C", "npx.cmd", "skills", "list", "-g"])
-        .output()
-        .map_err(|e| format!("Failed to execute npx skills list: {}", e))?;
+    let output = run_skill_command(&["skills", "list", "-g"]);
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -211,14 +204,7 @@ async fn list_installed() -> Result<Vec<Skill>, String> {
 
 #[tauri::command]
 async fn uninstall_skill(skill_name: String) -> CommandResult {
-    let output = Command::new("cmd")
-        .args(["/C", "npx.cmd", "skills", "remove", "-g", "-y", &skill_name])
-        .output()
-        .map_err(|e| CommandResult {
-            success: false,
-            message: format!("Failed to execute: {}", e),
-        })
-        .unwrap();
+    let output = run_skill_command(&["skills", "remove", "-g", "-y", &skill_name]);
 
     let stdout = strip_ansi(&String::from_utf8_lossy(&output.stdout));
     let stderr = strip_ansi(&String::from_utf8_lossy(&output.stderr));

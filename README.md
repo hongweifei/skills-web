@@ -12,7 +12,7 @@
 
 ## 技术栈
 
-- **后端**: Rust + Tauri 2.x
+- **后端**: Rust + Tauri 2.x (支持 Windows、macOS、Linux)
 - **前端**: TypeScript + Vite (纯 HTML/CSS，无框架)
 - **设计**: Vercel Geist 风格
 
@@ -28,6 +28,11 @@ npm run tauri dev
 # 构建
 npm run tauri build
 ```
+
+## 平台支持
+
+- Windows: 使用 `npx.cmd` 调用 npx
+- macOS/Linux: 使用 `npx` 通过 `sh -c` 调用
 
 ## 项目结构
 
