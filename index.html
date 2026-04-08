@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skills Manager</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h1>Skills</h1>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-view="explore">
+            <span class="nav-icon">🔍</span>
+            <span>Explore</span>
+          </button>
+          <button class="nav-item" data-view="installed">
+            <span class="nav-icon">📦</span>
+            <span>Installed</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button id="check-btn" class="sidebar-action">Check Updates</button>
+          <button id="update-btn" class="sidebar-action">Update All</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="toolbar">
+          <div class="toolbar-left">
+            <h2 id="view-title">Explore</h2>
+          </div>
+          <div class="search-box" id="search-box">
+            <input type="text" id="search-input" placeholder="Search skills..." />
+          </div>
+          <div class="toolbar-right">
+            <button id="refresh-btn" class="btn-icon" title="Refresh">↻</button>
+          </div>
+        </header>
+
+        <section class="content">
+          <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <span>Loading...</span>
+          </div>
+          <div id="terminal" class="terminal hidden"></div>
+          <div id="error-state" class="error-state hidden"></div>
+          <div id="results" class="results-list"></div>
+          <div id="empty-state" class="empty-state hidden">
+            <p>No skills found</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
