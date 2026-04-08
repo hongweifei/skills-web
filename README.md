@@ -2,6 +2,8 @@
 
 基于 Tauri 2.x 的 skills CLI 桌面管理程序，方便管理 npx skills 命令安装的 agent skills。
 
+> English version: [README-en.md](README-en.md)
+
 ## 功能特性
 
 - **浏览 Skills**: 搜索和发现可用的 agent skills
