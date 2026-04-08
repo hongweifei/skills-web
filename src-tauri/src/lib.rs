@@ -51,8 +51,18 @@ fn run_skill_command(args: &[&str]) -> std::process::Output {
     let (shell, shell_arg, npx_cmd) = get_shell();
     let mut full_args = vec![npx_cmd];
     full_args.extend_from_slice(args);
-    Command::new(shell)
-        .args([shell_arg, &full_args.join(" ")])
+    
+    #[cfg(target_os = "windows")]
+    let mut cmd = Command::new(shell);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    #[cfg(not(target_os = "windows"))]
+    let mut cmd = Command::new(shell);
+    
+    cmd.args([shell_arg, &full_args.join(" ")])
         .output()
         .expect("Failed to execute command")
 }
